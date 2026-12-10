@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1a2c3b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Sound Explorers – Museum Storyteller Kiosk</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div id="stage" data-screen="1">
+  <div class="bg"></div>
+  <div class="pool a"></div><div class="pool b"></div>
+  <div class="shard s1"></div><div class="shard s2"></div><div class="shard s3"></div>
+
+  <header class="top">
+    <div class="brand">SOUND / EXPLORERS</div>
+    <div class="kctl" id="kctl">
+      <div class="kbtn" data-act="volume" id="volBtn" title="Volume" aria-label="Volume">🔊</div>
+      <div class="kbtn" data-act="fullscreen" id="fsBtn" title="Full screen" aria-label="Full screen">⛶</div>
+      <div class="kpill" id="micPill" data-act="mic" title="Voice commands"><i></i><span>🎤 OFF</span></div>
+      <div class="kpill" id="netPill" title="Network"><i></i><span>ONLINE</span></div>
+    </div>
+    <div class="loc">THE MUSIC GALLERY</div>
+    <div class="sect" id="sect">WELCOME</div>
+    <div class="count"><span id="cnum">01</span> / 05</div>
+  </header>
+
+  <div class="ring"></div>
+
+  <div class="char" id="char"><div class="in"><div class="pw"><div class="fig"><img class="body" alt="" draggable="false" src="assets/kabir-body.png"><img class="arm" alt="" draggable="false" src="assets/kabir-arm.png"></div></div></div></div>
+
+  <div class="bubble" id="bubble"></div>
+
+  <!-- 1 WELCOME -->
+  <section class="screen active" id="s1">
+    <div class="abs eyebrow" style="left:100px;top:150px">A WORLD OF MUSIC AWAITS</div>
+    <h1 class="abs" style="left:96px;top:200px">A little wave.<br>A big discovery.</h1>
+    <p class="abs sub" style="left:100px;top:450px">Meet your guide. Explore ancient sounds.<br>Make a little music of your own.</p>
+    <div class="abs pill" style="left:100px;top:600px">HANDS FREE · ALL AGES</div>
+  </section>
+
+  <!-- 2 PICK INSTRUMENT -->
+  <section class="screen" id="s2">
+    <h2 class="abs h2" style="left:520px;top:50px">Which instrument is in front of you?</h2>
+    <p class="abs sub2" style="left:520px;top:130px">Point your finger at a card and hold still.</p>
+    <div class="abs" id="instCards" style="left:520px;top:220px;width:1020px"></div>
+  </section>
+
+  <!-- 3 STORY -->
+  <section class="screen" id="s3">
+    <div class="panel" id="panel">
+      <div class="chap" id="chap"></div>
+      <div class="view vSay" id="vSay"><div class="storyText" id="storyText"></div><div class="art" id="storyArt"></div></div>
+      <div class="view vLook" id="vLook"><div class="eyesI">👀</div><div class="lookT" id="lookT"></div><div class="lookS" id="lookS"></div></div>
+      <div class="view vQuiz" id="vQuiz"><div class="qT" id="qT"></div><div class="ans" id="ans"></div><div class="fb" id="fb"></div></div>
+      <div class="ctrl">
+        <div style="width:200px"></div>
+        <div class="dots" id="dots"></div>
+        <div class="g btn small" data-act="story-again" id="storyAgain">🔊 HEAR AGAIN</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 MOOD -->
+  <section class="screen" id="s4">
+    <h2 class="abs h2" style="left:520px;top:50px">How should your song feel?</h2>
+    <p class="abs sub2" style="left:520px;top:130px">Point at a mood and hold still.</p>
+    <div class="abs" id="moodCards" style="left:520px;top:220px;width:1020px"></div>
+  </section>
+
+  <!-- 5 PLAY -->
+  <section class="screen" id="s5">
+    <div class="playbar">
+      <div class="np">
+        <div class="npl"><span id="moodLbl">MOOD</span><span class="rec-badge"><i></i><span id="recStat">REC · 0 NOTES</span></span></div>
+        <div class="npn" id="noteNow">Wave to play</div>
+      </div>
+      <div class="hist" id="hist"></div>
+      <div class="g btn small" data-act="rerec">↺ RE-REC</div>
+      <div class="g btn small" data-act="mood-change">♫ MOOD</div>
+      <div class="g btn small gold" data-act="finish">✓ I'M DONE</div>
+    </div>
+    <div class="play" id="play"></div>
+    <div class="beats" id="beats"></div>
+  </section>
+
+  <!-- 6 LEARNING JOURNEY: Intro → Level 1 → Level 2 → Level 3 → Challenge → Completion (before music creation) -->
+  <section class="screen" id="s6">
+    <div class="panel Lpanel" id="Lpanel">
+      <div class="chap" id="Lchap"></div>
+      <div class="Lsteps" id="Lsteps"></div>
+      <h2 class="Ltitle" id="Ltitle"></h2>
+      <div class="Lcap" id="Lcap"><span class="Lspk">🔊</span><span id="LcapT"></span></div>
+      <div class="Lbody" id="Lbody"></div>
+      <div class="Lctrl">
+        <div></div>
+        <div class="Lmid"><canvas id="Lscope" width="600" height="112"></canvas><div class="g btn small" data-act="L" data-x="again" id="Lagain">🔊 HEAR AGAIN</div></div>
+        <div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="prompt" id="prompt" data-act="wave">
+    <div class="pi" id="pIcon">👋</div>
+    <div><div class="pt" id="pTitle">WAVE YOUR HAND TO START</div><div class="ps" id="pSub">Stand in front of the screen</div></div>
+  </div>
+  <div class="navbtn back" id="navBack" data-act="nav-back" role="button" aria-label="Back"><span>👎</span><small>BACK</small></div>
+  <div class="navbtn next" id="navNext" data-act="nav-next" role="button" aria-label="Next"><span>👍</span><small>NEXT</small></div>
+  <div class="foot-l">No touching needed. Just a little curiosity.</div>
+  <div id="navHint" title="Tap to turn voice on"><i class="mic"></i><span id="navHintT"></span></div>
+  <div class="foot-r" id="status"><i></i><span>READY TO EXPLORE</span></div>
+  <div id="light" data-s="idle"></div>
+
+  <div class="cam" id="cam">
+    <div class="lbl">ON-DEVICE VISION</div>
+    <video id="video" muted playsinline></video>
+    <canvas id="pip" width="210" height="158"></canvas>
+    <div class="attn-tag" id="attnTag">ATTENTION TRACKING OFF</div>
+  </div>
+
+  <!-- FINISH & PLAYBACK OVERLAY -->
+  <div class="overlay" id="done">
+    <div style="font-size:74px">🎉</div>
+    <h2>Wonderful, Explorer!</h2>
+    <p id="doneP"></p>
+    <div class="playback-box">
+      <div class="pb-top">
+        <span id="pbTitle">Your Recorded Performance</span>
+        <span id="pbTime">0.0s</span>
+      </div>
+      <div class="pb-bars" id="pbBars"></div>
+      <div class="pb-track"><div class="pb-fill" id="pbFill"></div></div>
+    </div>
+    <div class="row">
+      <div class="g btn gold" data-act="replay" id="bReplay">▶ PLAY ONE MORE TIME</div>
+      <div class="g btn teal" data-act="share">📱 SHARE TO PHONE</div>
+      <div class="g btn" data-act="more">♫ PLAY MORE</div>
+      <div class="g btn" data-act="another">EXPLORE ANOTHER</div>
+    </div>
+    <p id="doneCount" class="done-count" aria-live="polite"></p>
+  </div>
+
+  <!-- SHARE TO PHONE OVERLAY -->
+  <div class="overlay" id="shareModal">
+    <h2 style="font-size:56px">Take Your Music Home</h2>
+    <div class="share-card">
+      <div class="qr-wrap" id="qrWrap"><div id="qrBox" class="qr-box"><div class="qr-spin" id="qrSpin"></div></div></div>
+      <div class="share-info">
+        <h3 id="shareTitle">Saving your music…</h3>
+        <p id="shareText">Please wait a moment.</p>
+        <div class="share-meta" id="shareMeta"></div>
+        <div class="share-url" id="shareUrl"></div>
+      </div>
+    </div>
+    <div class="row" style="display:flex;gap:24px;margin-top:10px;flex-wrap:wrap;justify-content:center">
+      <div class="g btn" data-act="share-retry" id="shareRetry" style="display:none">↻ TRY AGAIN</div>
+      <div class="g btn teal" data-act="dl-wav" id="dlWav">⬇ SAVE AUDIO (.WAV)</div>
+      <div class="g btn gold" data-act="close-share">◀ BACK TO SUMMARY</div>
+    </div>
+  </div>
+</div>
+
+<div id="cursor"><svg viewBox="0 0 64 64"><circle class="track" cx="32" cy="32" r="26"/><circle class="prog" id="ring" cx="32" cy="32" r="26"/><circle class="dot" cx="32" cy="32" r="9"/></svg></div>
+
+<div class="overlay open" id="boot">
+  <h1>Sound / Explorers</h1>
+  <p>Museum Storyteller · Indian Music Experience.<br>
+  Choose how to explore. The camera is optional: with it, Kabir follows hand gestures and makes an approximate guess whether
+  someone is facing the screen (head position, not precise eye tracking). Video is processed in this browser only – nothing is recorded or saved.</p>
+  <div class="row">
+    <div class="g btn gold" data-act="boot-cam">📷 START WITH CAMERA</div>
+    <div class="g btn" data-act="boot-mouse">👆 START WITH TOUCH</div>
+  </div>
+  <div class="row" style="margin-top:0">
+    <div class="g btn small" data-act="fullscreen">⛶ FULL SCREEN</div>
+  </div>
+  <p style="font-size:15px;opacity:.75;margin-top:6px">Tap 👍 for Next and 👎 for Back, or say “next”, “back”, “repeat”, “start” or “stop”.<br>
+  Staff: add <b>?instrument=tabla</b> to lock the kiosk to one instrument (tabla, sitar or bansuri).<br>Keys: W = wave · ←/→ = back/next · 1–4 = choose · A S D F G = play lanes · R = repeat · Esc = stop sound</p>
+</div>
+<div id="toast"></div>
+
+<script src="config.js"></script>
+<script src="assets/vendor/qrcode.js"></script>
+<script src="audio-engine.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
