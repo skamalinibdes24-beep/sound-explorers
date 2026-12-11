@@ -422,3 +422,23 @@ img{-webkit-user-drag:none}
 @keyframes qrspin{to{transform:rotate(360deg)}}
 .share-url{margin-top:12px;font-size:16px;color:#9fd8d4;font-family:monospace;word-break:break-all;max-width:600px}
 .share-info h3.err{color:#ffb38a}
+
+/* =====================================================================
+   v8.1 – speech bubble never covers interactive content
+   ===================================================================== */
+/* Kabir and his speech bubble are decoration: taps always pass through to the lanes, answers and buttons */
+.char,.bubble{pointer-events:none}
+/* Music Studio: the bubble gets its own space left of the lanes (lanes start at x 480) and above Kabir's head (y 470) */
+#stage[data-screen="5"] .bubble{left:36px;top:118px;width:340px;max-height:330px;overflow:hidden;padding:18px 22px;font-size:18px;line-height:1.38}
+/* the gold "are you listening?" bubble on the story / learning / quiz screens stays clear of the content panel (x 480) */
+#stage[data-screen="3"] .bubble.show-alert,#stage[data-screen="6"] .bubble.show-alert{left:52px;width:356px;font-size:21px}
+/* Music Studio header: one line, so "Move your hand to play" never spills down over the lanes */
+.playbar .np{min-width:0;overflow:hidden}
+.npl,.npn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.npn{font-size:34px}
+.hist{width:170px;justify-content:flex-end}   /* newest notes stay visible; leaves room for the one-line header */
+.rec-badge{flex:none}
+.playbar>.btn,.playbar>.hist{flex:none}
+.playbar>.btn{min-width:0;padding-left:20px;padding-right:20px}   /* buttons fit their labels so the header has room */
+/* instrument and mood screens: bubble ends at x 472, clear of the cards (which start at x 520 and grow on hover) */
+#stage[data-screen="2"] .bubble,#stage[data-screen="4"] .bubble{width:360px}

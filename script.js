@@ -261,7 +261,9 @@ setInterval(attnTick,250);
 
 /* ---------- UI helpers ---------- */
 /* [NAV] short instruction; in Touch & Mouse mode the 👍 and 👎 in it can be tapped (there is no camera to see the hand) */
-function navTxt(){return camMode?'Show 👍 to go Next or 👎 to go Back':'Tap 👍 to go Next or 👎 to go Back';}
+/* [v8.1] no 👍/👎 emojis here: the large round 👍 NEXT / 👎 BACK buttons already show them */
+const NAV_TXTS=['Say “Next” or “Back” to navigate','Thumbs up for Next · thumbs down for Back','Tap Next or Back to move on'];
+function navTxt(){return voice2.on?NAV_TXTS[0]:camMode?NAV_TXTS[1]:NAV_TXTS[2];}
 function navIcons(el){
   if(!/👍|👎/.test(el.textContent))return;
   const sty='style="display:inline-block;font-size:1.45em;line-height:1;padding:0 .18em;cursor:pointer;vertical-align:-.12em"';
@@ -325,7 +327,7 @@ function goto(n){
 function reset(){try{speechSynthesis.cancel();}catch(e){}goto(1);}   // [TIMERS] goto(1) performs the full fresh-session reset
 function enter1(){setArm('wave');
   if(camMode){setPrompt('👋','WAVE YOUR HAND TO START','Stand in front of the screen');say("Hello, explorer! Wave your hand to start.");armNudge("Wave your hand, like this! Hello!");}
-  else{setPrompt('👆','TAP HERE TO START','Or tap 👍');say("Hello, explorer! Tap the screen to start.");armNudge("Tap the screen to start your music adventure!");}}
+  else{setPrompt('👆','TAP HERE TO START','Begin your music adventure');say("Hello, explorer! Tap the screen to start.");armNudge("Tap the screen to start your music adventure!");}}
 function enter2(){const s=$('#s2 .sub2');
   if(camMode){s.textContent='Point your finger at a card and hold still.';setPrompt('☝️','POINT AND HOLD','Pick the instrument you are standing near');say("Which instrument is in front of you? Point your finger at it, and hold still.");armNudge("Point your finger at a picture, and hold still for a moment.");}
   else{s.textContent='Tap the instrument you are standing near.';setPrompt('👆','TAP AN INSTRUMENT','Pick the one you are standing near');say("Which instrument is in front of you? Tap its picture.");armNudge("Tap a picture to choose your instrument.");}}
@@ -352,7 +354,7 @@ function renderStep(){
     const all=reveal($('#storyText'),S.t,S.t.length*60);
     setArm(null);setLight('listen');setPrompt('👂',`LISTEN TO THE ${I.name.toUpperCase()}`,navTxt());
     const si=state.idx;   // [NAV] listen to the whole slide first
-    say(S.t,{bubble:false,onend:()=>{if(tok!==state.tok)return;state.heard[si]=true;all();setLight('idle');setPrompt('👍','GREAT LISTENING!',navTxt());}});
+    say(S.t,{bubble:false,onend:()=>{if(tok!==state.tok)return;state.heard[si]=true;all();setLight('idle');setPrompt('⭐','GREAT LISTENING!',navTxt());}});
   }else if(S.k==='look'){
     $('#chap').textContent='LOOK AROUND';$('#vLook').classList.add('show');
     $('#lookT').textContent=`Look at the real ${I.name}!`;$('#lookS').textContent=S.t;
@@ -367,7 +369,7 @@ function renderStep(){
     if(state.quizDone){   // [FLOW] coming back: the correct answer is kept
       state.solved=true;const c=$$('#ans .card')[S.q.c];c&&c.classList.add('right');$('#fb').textContent=S.q.yes;
       speakTok++;try{speechSynthesis.cancel();}catch(e){}talk(false);
-      setArm(null);setPrompt('👍','WELL DONE!',navTxt());return;
+      setArm(null);setPrompt('⭐','WELL DONE!',navTxt());return;
     }
     setArm(null);setPrompt(camMode?'☝️':'👆',camMode?'POINT TO YOUR ANSWER':'TAP YOUR ANSWER',camMode?'Hold your finger on a card':'Tap a card');
     say(S.q.t,{bubble:false});armNudge("Point your finger at one answer, and hold still.");
@@ -376,7 +378,7 @@ function renderStep(){
 function answer(i,el){
   const S=state.steps[state.idx];if(S.k!=='quiz'||state.solved)return;
   if(i===S.q.c){state.solved=true;state.quizDone=true;el.classList.add('right');$('#fb').textContent=S.q.yes;cheer();clearNudge();
-    say(S.q.yes,{bubble:false,onend:()=>setPrompt('👍','WELL DONE!',navTxt())});}
+    say(S.q.yes,{bubble:false,onend:()=>setPrompt('⭐','WELL DONE!',navTxt())});}
   else{el.classList.add('wrong');setTimeout(()=>el.classList.remove('wrong'),500);$('#fb').textContent='Almost! Try another one.';say("Hmm, almost! Try the other one.",{bubble:false});}
 }
 function next(){
@@ -393,7 +395,7 @@ function back(){
 
 /* ---------- mood ---------- */
 function enter4(){$('#s4 .sub2').textContent=camMode?'Point at a mood and hold still.':'Tap a mood.';
-  setPrompt(camMode?'☝️':'👆','CHOOSE A MOOD',`${camMode?'Point and hold':'Tap a colour'} · ${camMode?'show':'tap'} 👎 to go back`);
+  setPrompt(camMode?'☝️':'👆','CHOOSE A MOOD',camMode?'Point at a colour and hold still':'Tap a colour');
   say(camMode?"Great listening! Now, how should your song feel? Point at a mood.":"Great listening! Now, how should your song feel? Tap a mood.");armNudge(camMode?"Point at the colour that feels right, and hold still.":"Tap the colour that feels right.");}
 function pickMood(k){if(state.screen!==4||!MOODS[k]||state.picking)return;state.mood=k;stage.style.setProperty('--mc',MOODS[k].c);cheer();state.picking=true;const sid=sessionId;setTimeout(()=>{state.picking=false;if(sid===sessionId)goto(5);},250);}
 
@@ -483,7 +485,7 @@ function enter5(){
   studioArmUntil=performance.now()+1200;   // [NO-MUSIC] the hand that just chose the mood does not play a note by accident
   buildLanes();initAudio();startBacking();
   if(camMode)setPrompt('🖐','MOVE YOUR HAND TO PLAY','Left–right: notes · Up–down: high or low · Pinch: play again');
-  else setPrompt('👆','TAP THE LANES TO PLAY','Top: high · Middle · Bottom: low · tap 👍 when you are done');
+  else setPrompt('👆','TAP THE LANES TO PLAY','Top: high · Middle · Bottom: low');
   const nm=INST[state.inst||'tabla'].name;
   say(camMode?`${MOODS[state.mood].name} it is! Now play your own ${nm} music. Hold up your hand and move it left and right to choose a note. Raise your hand for high notes, keep it in the middle for middle notes, and lower it for low notes. To play the same note again, pinch your thumb and finger, or move away and come back. You can also tap the lanes. I am recording your music!`
              :`${MOODS[state.mood].name} it is! Now play your own ${nm} music. Tap the lanes: top for high notes, middle for middle notes, bottom for low notes. I am recording your music!`);
@@ -687,13 +689,13 @@ function act(a,el){
   case 'boot-cam':boot(true);break;
   case 'boot-mouse':boot(false);break;
   case 'wave':if(state.screen===1&&booted){if(navGate())onWave();}else if(booted)goNext('tap');break;
-  case 'nav-next':if(booted){navFeedback('👍 Next');goNext('tap');}break;   // [NAV] tapped 👍
+  case 'nav-next':if(booted)goNext('tap');break;   // [NAV] tapped 👍 (v8.1: no extra '👍 Next' label – the button itself is the feedback)
   case 'story-again':if(state.screen===3)renderStep();break;
   case 'share-retry':startShareSave();break;
   case 'volume':initAudio();setVolume((volIdx+1)%3);say(['Quiet.','Medium.','Loud!'][volIdx],{bubble:false});break;
   case 'fullscreen':toggleFullscreen();break;
   case 'mic':toggleVoice();break;
-  case 'nav-back':if(booted){navFeedback('👎 Back');goBack();}break;        // [NAV] tapped 👎
+  case 'nav-back':if(booted)goBack();break;        // [NAV] tapped 👎
   case 'inst':if(state.screen===2)pick(el.dataset.k);break;
   case 'back':back();break;
   case 'next':next();break;
@@ -1084,30 +1086,16 @@ function goBack(){
   switch(state.screen){case 2:goto(1);break;case 3:back();break;case 4:state.lpResume=L.pages.length-1;goto(6);break;case 5:goto(4);break;case 6:learnBack();break;}
 }
 function updateNavHint(){
+  /* [v8.1] The big bottom instruction bar and the round 👍 / 👎 buttons already carry every instruction, so this
+     small label no longer repeats them ("Wave 👋 to start", "Point and hold", "👍 next · 👎 back" …).
+     It now only appears for information shown nowhere else: a microphone problem on the learning screens.
+     Short confirmations ("🎤 next ✓", "👍 Next") still flash here through navFeedback(). */
   const el=$('#navHint');if(!el||el.classList.contains('heard'))return;
-  if(!booted){el.classList.remove('on');return;}
-  const v=voice2.on, g=camMode;
+  const ps=$('#pSub');if(ps&&NAV_TXTS.includes(ps.textContent)&&ps.textContent!==navTxt())ps.textContent=navTxt();   // voice switched on/off
   let t='';
-  switch(state.screen){
-    case 1:t=g?'Wave 👋 to start':'';break;
-    case 2:t=g?'Point at an instrument &amp; hold':'';break;
-    case 3:{const S=state.steps[state.idx];
-      if(S&&S.k==='quiz'&&!state.solved)t='Point at your answer';
-      else{
-        t=(g?'👍 next · 👎 back':'');
-        if(v)t=(t?t+' · ':'')+'say <b>“next”</b> or <b>“back”</b>';
-        else t=(voice2.msg||'🎤 Voice is off – <b>tap here</b> to turn it on')+(t?' · '+t:'');
-      }
-      break;}
-    case 4:t=g?'Point at a mood &amp; hold':'';break;
-    case 5:t=g?'👍 when finished':'';break;
-    case 6:{const P=L.pages[L.p];
-      if(P&&P.gate&&!L.done[P.id])t='Point at your answer &amp; hold';
-      else{t=(g?'👍 next · 👎 back':'');if(v)t=(t?t+' · ':'')+'say <b>“next”</b> or <b>“back”</b>';else t=(voice2.msg||'🎤 Voice is off – <b>tap here</b> to turn it on')+(t?' · '+t:'');}
-      break;}
-  }
+  if(booted&&(state.screen===3||state.screen===6)&&!voice2.on&&voice2.blocked&&voice2.msg)t=voice2.msg;
   if(!t){el.classList.remove('on');return;}
-  $('#navHintT').innerHTML=t;el.classList.add('on');el.classList.toggle('off',(state.screen===3||state.screen===6)&&!v);
+  $('#navHintT').innerHTML=t;el.classList.add('on','off');
 }
 setInterval(updateNavHint,700);
 
@@ -1672,8 +1660,8 @@ function updateCtrl(){
   $('#Lsteps').innerHTML=LSTEP.map((s,i)=>{const lvlPages=L.pages.filter(q=>q.lvl===i);const fin=i<P.lvl||lvlPages.every(q=>!q.gate||L.done[q.id])&&i<P.lvl;return `<span class="${i===P.lvl?'on':i<P.lvl?'done':''}">${i<P.lvl?'✓ ':''}${s}</span>`;}).join('');
   const open=P.gate&&!L.done[P.id],ready=P.gate?!!L.done[P.id]:!!L.heard[P.id];   // [NAV]
   const pr=P.final?['🎵',"LET'S CREATE MUSIC!",navTxt()]
-    :open?(camMode?['☝️','YOUR TURN – POINT AND HOLD','Pick an answer · show 👎 to go back']:['👆','YOUR TURN – TAP AN ANSWER','Pick an answer · tap 👎 to go back'])
-    :ready?['👍','GREAT LISTENING!',navTxt()]
+    :open?(camMode?['☝️','YOUR TURN – POINT AND HOLD','Take your time']:['👆','YOUR TURN – TAP AN ANSWER','Take your time'])
+    :ready?['⭐','GREAT LISTENING!',navTxt()]
     :['👂','LISTEN & LEARN',navTxt()];
   setPrompt(...pr);
 }

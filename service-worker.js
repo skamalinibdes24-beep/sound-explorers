@@ -4,7 +4,7 @@
    - Camera tracking files (MediaPipe) are cached the first time they are used, from assets/vision or the CDN.
    - Saving / loading shared compositions (Supabase) always needs the network and is never cached.
    Bump VERSION whenever you deploy changed files. */
-const VERSION = 'se-v8.0.0';
+const VERSION = 'se-v8.1.0';
 const SHELL = `${VERSION}-shell`;
 const RUNTIME = `${VERSION}-runtime`;
 
